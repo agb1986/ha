@@ -1,0 +1,31 @@
+office_temp_heater:
+  alias: Office Temp Heater Automation
+  description: >-
+    Turns on the heater smart plug if the temperature drops below a set threshold, and turns it off when above another threshold.
+  mode: single
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.sonoff_a4801051f6_temperature
+      below: 20 # Temperature threshold (in °C) to turn ON the plug
+    - platform: numeric_state
+      entity_id: sensor.sonoff_a4801051f6_temperature
+      above: 22 # Temperature threshold (in °C) to turn OFF the plug
+  condition: []
+  action:
+    - choose:
+        - conditions:
+            - condition: numeric_state
+              entity_id: sensor.sonoff_a4801051f6_temperature
+              below: 20
+          sequence:
+            - service: switch.turn_on
+              target:
+                entity_id: switch.office_heater_plug
+        - conditions:
+            - condition: numeric_state
+              entity_id: sensor.sonoff_a4801051f6_temperature
+              above: 22
+          sequence:
+            - service: switch.turn_off
+              target:
+                entity_id: switch.office_heater_plug
